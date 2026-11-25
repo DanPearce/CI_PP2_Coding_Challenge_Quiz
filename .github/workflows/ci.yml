@@ -1,0 +1,39 @@
+name: CI
+
+# Runs the checks on every pull request and every push to main. Keep the job name "test".
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check every page and the files it points to
+        run: |
+          python3 - <<'PY'
+          import re, sys, pathlib
+          root = pathlib.Path('.')
+          pages = sorted(root.glob('*.html'))
+          assert (root / 'index.html').exists(), 'index.html is missing'
+          assert (root / '404.html').exists(), '404.html is missing'
+          bad = []
+          for page in pages:
+              text = page.read_text(encoding='utf-8', errors='replace')
+              if '<title>' not in text.lower():
+                  bad.append(f'{page}: no <title>')
+              for ref in re.findall(r'(?:href|src)="([^"#?]+)', text):
+                  if re.match(r'^(https?:|mailto:|tel:|//|data:|javascript:)', ref):
+                      continue
+                  if not (page.parent / ref).exists():
+                      bad.append(f'{page}: missing file {ref}')
+          print(f'{len(pages)} pages checked')
+          if bad:
+              print('\n'.join(bad)); sys.exit(1)
+          PY
