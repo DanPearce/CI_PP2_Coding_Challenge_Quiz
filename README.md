@@ -626,6 +626,10 @@ The project was tested and viewed on the following browsers with no errors:
 
 ## Deployment 
 
+### Live site
+
+The live site is at <https://codingquiz.danielpearce.co.uk/>. Its pages are checked automatically on every change.
+
 ### Site Deployment
 This website was deployed using GitHub Pages by using the following steps:
 1. I went to GitHub.com and from the left-hand side I clicked on this repository.
